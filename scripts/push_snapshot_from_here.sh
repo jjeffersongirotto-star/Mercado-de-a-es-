@@ -79,6 +79,22 @@ step() {
     logos)          run "Logos das empresas" "$PY" "$HERE/scripts/build_logos.py" "$TMP/data" ${LOGOS_FORCE:+--force} ;;  # refaz só se o índice tem 7+ dias (ou o override mudou; LOGOS_FORCE=1 refaz já)
   esac
 }
+# /api/data (lista de ações e indicadores) para as etapas que leem o site (cotahist, history, metrics): acorda o site (plano gratuito
+# dorme fora do pregão), baixa UMA vez e guarda a cópia em data/api_data.json; se o site não responder (dormindo, suspenso), as etapas
+# usam a cópia da última rotina em vez de falhar.
+app_data() {
+  local app; app="$("$PY" -c "import sys; sys.path.insert(0, '$HERE'); import snapshots; print(snapshots.APP_URL.rstrip('/'))")"
+  local f="$TMP/data/api_data.json" n="$TMP/api_data.new"
+  for i in $(seq 1 12); do  # até ~4 min para o site acordar
+    if curl -s --max-time 120 -o "$n" "$app/api/data" && "$PY" -c "import json,sys; assert len(json.load(open(sys.argv[1]))['rows']) > 100" "$n" 2>/dev/null; then
+      mv "$n" "$f"; echo "== /api/data do site salvo ($(date +%H:%M:%S))"; export DATA_JSON="$f"; return 0
+    fi
+    sleep 20
+  done
+  if [ -s "$f" ]; then echo "AVISO: site não respondeu; as etapas usam a cópia de /api/data da última rotina" >&2; export DATA_JSON="$f"; return 0; fi
+  echo "AVISO: site não respondeu e não há cópia de /api/data" >&2
+}
+case " $STEPS " in *" cotahist "*|*" history "*|*" metrics "*|*" modpre "*) app_data ;; esac
 for B in "$BLOCK1" "$BLOCK2" "$BLOCK3"; do
   for s in $B; do case " $STEPS " in *" $s "*) step "$s" ;; esac; done
   if [ "$B" = "$BLOCK2" ]; then

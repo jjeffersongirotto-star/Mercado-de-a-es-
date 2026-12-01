@@ -1,11 +1,13 @@
 name: Manter site acordado
 
-# O plano gratuito do Render desliga o servidor após ~15 min sem visitas (a 1ª visita depois demora ~50 s
-# e o que fica só na memória/disco do servidor, como o registro do chat, se perde). Acessa o site a cada 10 min.
-# Um único serviço sempre ligado cabe nas horas mensais gratuitas do Render.
+# O plano gratuito do Render desliga o servidor após ~15 min sem visitas (a 1ª visita depois demora ~50 s).
+# Acessa o site a cada 10 min SÓ no pregão (dias úteis, 10:00–18:30 de Brasília = 13:00–21:30 UTC), quando a conferência
+# ao vivo das ordens do Grupo simulação precisa dele; fora disso o site dorme e acorda na 1ª visita (a rotina de dados
+# acorda-o sozinha: push_snapshot_from_here.sh → app_data). Ligado 24 h ele gastava a cota mensal do Render antes do fim do mês.
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "*/10 13-20 * * 1-5"
+    - cron: "0,10,20,30 21 * * 1-5"
   workflow_dispatch:
 
 permissions:

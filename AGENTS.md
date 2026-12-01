@@ -138,6 +138,7 @@ Todos os itens de um mesmo grupo vêm **da mesma fonte**. Não se mistura fonte 
 | App instalável: modo sem internet | `sw.js` (registrado no fim do `ui.js`) | celular |
 | Endereços (branch `data`, site no Render), `br_num`, `when_sp` | `snapshots.py` (`RAW`, `APP_URL`) | servidor, `history.py`, `tiebreak.py`, `scripts/`, workflow `keepalive.yml` |
 | Dados de snapshots | `snapshots.load(nome)` | nunca baixe a mesma URL por conta própria |
+| Site acordado (plano gratuito do Render: cota mensal de horas) | `.github/workflows/keepalive.yml` (só dias úteis 10:00–18:30 de Brasília); rotina de dados → `push_snapshot_from_here.sh` → `app_data` (acorda o site, baixa `/api/data` uma vez → `data/api_data.json` na branch `data`, `DATA_JSON`; sem resposta: a cópia da última rotina) | `build_cotahist.py`, `fetch_history.py`, `build_metrics.py`, `build_modelos_pre.py` |
 
 Informação nova sem lugar nesta tabela → escolha a fonte, acrescente a linha aqui e faça os demais lerem dela.
 
