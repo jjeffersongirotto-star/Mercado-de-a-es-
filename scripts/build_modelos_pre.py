@@ -17,9 +17,13 @@ def main(out):
     D = modelos.build(snap, history.bcb("cdi"), **modelos.entradas()); del snap  # mesmas entradas do servidor (modelos.data)
     url = snapshots.APP_URL.rstrip("/")
     rows = []
-    for i in range(12):  # site pode estar acordando
-        r = requests.get(f"{url}/api/data", timeout=120)
-        rows = (r.json() or {}).get("rows") or [] if r.status_code == 200 else []
+    if os.environ.get("DATA_JSON"):  # a mesma cópia de /api/data da rotina (push_snapshot_from_here.sh → app_data)
+        rows = json.load(open(os.environ["DATA_JSON"], encoding="utf-8")).get("rows") or []
+    for i in range(0 if rows else 12):  # site pode estar acordando
+        try:
+            r = requests.get(f"{url}/api/data", timeout=120)
+            rows = (r.json() or {}).get("rows") or [] if r.status_code == 200 else []
+        except Exception: rows = []
         if rows: break
         time.sleep(20)
     rows = universe.universe(rows)
