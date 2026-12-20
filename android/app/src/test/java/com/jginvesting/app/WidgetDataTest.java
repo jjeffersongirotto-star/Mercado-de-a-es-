@@ -390,4 +390,25 @@ public class WidgetDataTest {
         assertEquals("", WidgetData.changeAbs(null, 1.0, null));
         assertEquals("+121", WidgetData.changeAbs(3094.0, 4.07, "JPY"));
     }
+
+    private static long sp(String iso) {  // horário de Brasília (UTC-3)
+        return java.time.OffsetDateTime.parse(iso + "-03:00").toInstant().toEpochMilli();
+    }
+
+    @Test public void autoFetchOnlyInTradingHoursOrOnceAfterClose() {
+        long seg11 = sp("2026-12-21T11:00:00"), seg1030 = sp("2026-12-21T10:30:00");
+        assertTrue(WidgetData.autoFetch(seg11, seg1030));                                   // pregão: sempre
+        long seg19 = sp("2026-12-21T19:05:00");
+        assertTrue(WidgetData.autoFetch(seg19, sp("2026-12-21T18:20:00")));               // 1ª depois do fechamento
+        assertFalse(WidgetData.autoFetch(sp("2026-12-21T19:35:00"), seg19));              // já buscou depois do fechamento
+        assertFalse(WidgetData.autoFetch(sp("2026-12-22T03:12:00"), seg19));              // madrugada: não acorda
+        assertFalse(WidgetData.autoFetch(sp("2026-12-22T09:50:00"), seg19));
+        assertTrue(WidgetData.autoFetch(sp("2026-12-22T10:00:00"), seg19));               // abriu o pregão
+        long sex19 = sp("2026-12-25T19:00:00");
+        assertFalse(WidgetData.autoFetch(sp("2026-12-26T12:00:00"), sex19));              // sábado
+        assertFalse(WidgetData.autoFetch(sp("2026-12-27T15:00:00"), sex19));              // domingo
+        assertTrue(WidgetData.autoFetch(sp("2026-12-27T15:00:00"), sp("2026-12-24T19:00:00")));  // sem os dados de sexta
+        assertTrue(WidgetData.autoFetch(sp("2026-12-27T15:00:00"), 0));                   // widget novo
+        assertTrue(WidgetData.autoFetch(sp("2026-12-27T15:00:00"), sp("2026-12-28T15:00:00")));  // relógio voltou
+    }
 }

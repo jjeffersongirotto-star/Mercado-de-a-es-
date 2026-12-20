@@ -178,6 +178,9 @@ final class Store {
     static void setSimSel(Context c, int id, String sel) { sp(c).edit().putString("ssel_" + id, sel).putString("sexp", "").commit(); }
     /** Última resposta de /api/widget/simgrupo por grupo (SimData.key) e quando chegou. */
     static String simData(Context c, String key) { return readBlob(c, simFile(key), "{}"); }
+    /** 1.31: hora da última busca automática (onUpdate) de cada widget ("fav", "sim"): WidgetData.autoFetch. */
+    static long autoAt(Context c, String w) { return sp(c).getLong("auto_" + w, 0); }
+    static void setAutoAt(Context c, String w, long t) { sp(c).edit().putLong("auto_" + w, t).apply(); }
     static long simAt(Context c, String key) { return sp(c).getLong("sdt_" + key, 0); }
     /** 1.23: como setDataIfNewer (mesmo contador nextReq, chave "sseq_"): resposta lenta de um pedido antigo não apaga a mais nova. */
     static synchronized boolean setSimDataIfNewer(Context c, String key, String json, long req) {

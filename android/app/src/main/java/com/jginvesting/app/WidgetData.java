@@ -159,6 +159,31 @@ public final class WidgetData {
         out.add(s);
     }
 
+    /** 1.31: a atualização automática do Android (a cada 30 min) só chama o servidor no pregão (dias úteis, AUTO_INI a AUTO_FIM
+     *  de Brasília) ou uma vez depois do último fechamento (dados do fim do dia); fora disso o widget mostra os dados guardados.
+     *  Cada pedido acorda o servidor (Render gratuito: horas por mês). ⟳ e troca de grupo sempre buscam. last = última busca automática. */
+    public static final int AUTO_INI = 10 * 60, AUTO_FIM = 18 * 60 + 45;
+    public static boolean autoFetch(long now, long last) {
+        java.util.Calendar k = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("America/Sao_Paulo"));
+        k.setTimeInMillis(now);
+        int m = k.get(java.util.Calendar.HOUR_OF_DAY) * 60 + k.get(java.util.Calendar.MINUTE);
+        if (util(k) && m >= AUTO_INI && m < AUTO_FIM) return true;
+        return last <= 0 || last > now || last < lastClose(now);
+    }
+    /** Último fechamento (dia útil às AUTO_FIM de Brasília) até now. */
+    static long lastClose(long now) {
+        java.util.Calendar k = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("America/Sao_Paulo"));
+        k.setTimeInMillis(now);
+        k.set(java.util.Calendar.HOUR_OF_DAY, AUTO_FIM / 60); k.set(java.util.Calendar.MINUTE, AUTO_FIM % 60);
+        k.set(java.util.Calendar.SECOND, 0); k.set(java.util.Calendar.MILLISECOND, 0);
+        for (int i = 0; i < 8 && (k.getTimeInMillis() > now || !util(k)); i++) k.add(java.util.Calendar.DAY_OF_MONTH, -1);
+        return k.getTimeInMillis();
+    }
+    private static boolean util(java.util.Calendar k) {
+        int d = k.get(java.util.Calendar.DAY_OF_WEEK);
+        return d != java.util.Calendar.SATURDAY && d != java.util.Calendar.SUNDAY;
+    }
+
     /** 1.23: o relógio do aparelho pode voltar (ajuste de hora, fuso): diferença negativa = janela vencida, nunca "para sempre".
      *  since = início (ms; 0 = nunca). Tolera SKEW_MS no futuro (marcas nextToken de toques no mesmo instante). */
     public static final long SKEW_MS = 1000;

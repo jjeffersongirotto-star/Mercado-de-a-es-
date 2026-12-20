@@ -22,9 +22,17 @@ public class FavWidget extends AppWidgetProvider {
     static final String EXTRA_FORCE = "force";
 
     @Override public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
-        PendingResult pr = goAsync();
         render(c);
-        refreshAsync(c, pr);
+        if (!auto(c, "fav")) return;  // 1.31: fora do pregão não acorda o servidor
+        refreshAsync(c, goAsync());
+    }
+
+    /** 1.31: a atualização automática vai ao servidor agora? (WidgetData.autoFetch); se vai, marca a hora. */
+    static boolean auto(Context c, String w) {
+        long now = System.currentTimeMillis();
+        if (!WidgetData.autoFetch(now, Store.autoAt(c, w))) return false;
+        Store.setAutoAt(c, w, now);
+        return true;
     }
 
     @Override public void onReceive(Context c, Intent i) {
