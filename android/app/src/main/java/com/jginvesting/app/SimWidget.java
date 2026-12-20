@@ -21,7 +21,10 @@ public class SimWidget extends AppWidgetProvider {
     static final String ACTION_REFRESH = "com.jginvesting.app.SIM_REFRESH", ACTION_XLSX = "com.jginvesting.app.SIM_XLSX";
     static final String EXTRA_SIM = "sim", EXTRA_MODEL = "model", EXTRA_TK = "tk";
 
-    @Override public void onUpdate(Context c, AppWidgetManager m, int[] ids) { PendingResult pr = goAsync(); render(c); refreshAsync(c, pr, 0); }
+    @Override public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
+        render(c);
+        if (FavWidget.auto(c, "sim")) refreshAsync(c, goAsync(), 0);  // 1.31: fora do pregão não acorda o servidor
+    }
 
     @Override public void onReceive(Context c, Intent i) {
         if (ACTION_XLSX.equals(i.getAction())) { download(c, i.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 0)); return; }
